@@ -6,6 +6,17 @@ Python 3 standard library + SQLite, behind Caddy. No cloud, no framework, no bui
 > **Language note:** The user interface, API messages and the detailed docs in [`server/docs/`](server/docs/) are in
 > **German**. This README is the English overview.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/timer.png" width="200" alt="Timer view with a running timer, recent customers and today's and this week's totals"><br><sub><b>Timer</b> – running timer, recent customers</sub></td>
+    <td align="center"><img src="docs/screenshots/times.png" width="200" alt="Times view with monthly totals per customer and the entries by day"><br><sub><b>Times</b> – month overview, billed / open</sub></td>
+    <td align="center"><img src="docs/screenshots/customers.png" width="200" alt="Customer list showing open (unbilled) time per customer"><br><sub><b>Customers</b> – open time at a glance</sub></td>
+    <td align="center"><img src="docs/screenshots/customer.png" width="200" alt="Customer detail with unbilled total, mark-all-as-billed button and entries"><br><sub><b>Customer</b> – bill, export, start timer</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots with fictional demo data.</sub>
+
 ---
 
 ## Contents
