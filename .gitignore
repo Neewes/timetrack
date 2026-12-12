@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Nextcloud-Sync
+.sync_*.db*
+.owncloudsync.log*
+*.part

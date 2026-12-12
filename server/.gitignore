@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+data/
+backups/
+config.env
+deploy/deploy.local

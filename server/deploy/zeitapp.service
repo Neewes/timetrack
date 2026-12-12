@@ -1,0 +1,19 @@
+# systemd-User-Unit für den Benutzer claude (~/.config/systemd/user/zeitapp.service).
+# Startet beim Booten, weil für claude „Linger“ aktiviert ist (deploy/root-setup.sh).
+[Unit]
+Description=Zeitapp – Zeiterfassung (REST-API + PWA)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/zeitapp/current
+EnvironmentFile=/srv/zeitapp/config.env
+ExecStart=/usr/bin/python3 -m app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

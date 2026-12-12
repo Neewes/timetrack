@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zeiterfassung</title>
+<meta name="theme-color" content="#229e61">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zeiten">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=__V__">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Zeiterfassung</h1>
+  <div class="top-actions">
+    <button id="btn-action" class="pill">＋ Nachtragen</button>
+    <button id="btn-settings" class="icon" aria-label="Mein Konto" title="Mein Konto">⚙︎</button>
+  </div>
+</header>
+
+<main>
+  <!-- Timer / Startseite -->
+  <section id="view-timer" class="view">
+    <!-- laufende Timer: je eine Karte (oder die leere Karte, wenn keiner läuft) -->
+    <div id="timers"></div>
+    <!-- die letzten 3 selbst verwendeten Kunden zum schnellen Starten -->
+    <div id="recent" class="recent" hidden><small>Zuletzt verwendet</small><div id="recent-grid"></div></div>
+    <div class="stats" id="stats"></div>
+    <input id="grid-search" class="search" type="search" placeholder="Kunde suchen …" autocomplete="off" hidden>
+    <div id="customer-grid" class="grid"></div>
+    <p id="grid-empty" class="hint" hidden></p>
+  </section>
+
+  <!-- Zeiten / Auswertung -->
+  <section id="view-times" class="view" hidden>
+    <button id="times-back" class="link back" hidden>‹ Alle Kunden</button>
+    <div class="month-nav">
+      <button id="month-prev" class="icon" aria-label="Vormonat">‹</button>
+      <div>
+        <div id="month-label"></div>
+        <div id="month-total" class="muted"></div>
+        <button id="month-today" class="link small" hidden>zum aktuellen Monat</button>
+      </div>
+      <button id="month-next" class="icon" aria-label="Nächster Monat">›</button>
+    </div>
+    <div class="filters">
+      <select id="times-user" class="user-select" aria-label="Benutzer wählen" hidden></select>
+      <select id="times-customer" aria-label="Kunde filtern"></select>
+      <div class="seg" id="times-booked">
+        <button data-f="all" class="sel">Alle</button>
+        <button data-f="open">Ungebucht</button>
+        <button data-f="booked">Gebucht</button>
+      </div>
+    </div>
+    <div id="summary-users" class="card list" hidden></div>
+    <div id="summary" class="card list"></div>
+    <div id="entries"></div>
+    <button id="btn-export" class="ghost wide">Angezeigte Zeiten als CSV (Excel)</button>
+    <p class="hint">Kreis antippen = gebucht / ungebucht · Zeile antippen = bearbeiten</p>
+  </section>
+
+  <!-- Kunden -->
+  <section id="view-customers" class="view" hidden>
+    <input id="customer-search" class="search" type="search" placeholder="Kunde suchen (Name, Nummer, Notiz) …" autocomplete="off" enterkeyhint="search" aria-label="Kunden suchen" hidden>
+    <div id="customer-list" class="card list"></div>
+    <p class="hint">Kunde antippen für Zeiten, Buchung und Export</p>
+  </section>
+
+  <!-- Ein Kunde: alle Zeiten, ungebuchte Summe, buchen -->
+  <section id="view-customer" class="view" hidden>
+    <button id="detail-back" class="link back">‹ Kunden</button>
+    <p id="detail-note" class="muted detail-note" hidden></p>
+    <div class="filters"><select id="detail-user" class="user-select" aria-label="Benutzer wählen" hidden></select></div>
+    <div class="card booking">
+      <div class="muted">Ungebucht</div>
+      <div class="big" id="detail-unbooked">0:00 h</div>
+      <div class="muted" id="detail-sub"></div>
+      <button id="btn-book-all" class="primary wide">Alle als gebucht markieren</button>
+      <div class="row">
+        <button id="detail-export" class="ghost">CSV ungebucht</button>
+        <button id="detail-start" class="ghost">▶ Timer starten</button>
+      </div>
+    </div>
+    <div class="seg" id="detail-filter">
+      <button data-f="all" class="sel">Alle</button>
+      <button data-f="open">Ungebucht</button>
+      <button data-f="booked">Gebucht</button>
+    </div>
+    <div id="detail-entries"></div>
+    <p class="hint">Kreis antippen = gebucht / ungebucht · Zeile antippen = bearbeiten</p>
+    <button id="detail-edit" class="ghost wide">Kunde bearbeiten</button>
+  </section>
+
+  <!-- Mein Konto -->
+  <section id="view-account" class="view" hidden>
+    <div class="card account-head">
+      <div class="big-name" id="account-name"></div>
+      <div class="muted" id="account-sub"></div>
+    </div>
+    <button id="account-users" class="ghost wide" hidden>Benutzer verwalten ›</button>
+    <button id="account-settings" class="ghost wide" hidden>Server-Einstellungen ›</button>
+    <button id="account-news" class="ghost wide">Was ist neu? ›</button>
+
+    <h3 class="section">Passwort ändern</h3>
+    <form id="form-password" class="card form-card">
+      <input type="text" name="username" autocomplete="username" hidden>
+      <label>Aktuelles Passwort<input type="password" name="current" required autocomplete="current-password"></label>
+      <label>Neues Passwort (mind. 8 Zeichen)<input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="primary wide">Passwort ändern</button>
+    </form>
+
+    <h3 class="section">API-Tokens für Kurzbefehle</h3>
+    <p class="muted">Für Kurzbefehle auf iPhone und Apple Watch. Jedes Gerät bekommt am besten einen eigenen Token – so lässt er sich einzeln widerrufen.</p>
+    <div id="token-new" class="card token-new" hidden>
+      <div class="muted">Neuer Token – jetzt kopieren, er wird nur einmal angezeigt. Im Kurzbefehl bei „Inhalte von URL abrufen“ unter <b>Header</b> als Schlüssel <code>Authorization</code> und als Wert genau diesen Text einfügen:</div>
+      <code id="token-new-value"></code>
+      <div class="row"><button id="token-copy" class="primary">Kopieren</button><button id="token-done" class="ghost">Fertig</button></div>
+    </div>
+    <div id="token-list" class="card list"></div>
+    <form id="form-token" class="row token-create">
+      <input name="name" placeholder="Name, z. B. Apple Watch" maxlength="100" autocomplete="off" required>
+      <button class="primary">Erzeugen</button>
+    </form>
+
+    <button id="btn-logout" class="danger wide logout">Abmelden</button>
+  </section>
+
+  <!-- Server-Einstellungen (nur Admins): Domain, DynDNS, Backup auf Netzlaufwerk -->
+  <section id="view-settings" class="view" hidden>
+    <button id="settings-back" class="link back">‹ Mein Konto</button>
+
+    <h3 class="section">Domain (HTTPS von außen)</h3>
+    <form id="form-domain" class="card form-card">
+      <label>Domain<input name="domain" placeholder="z. B. zeiten.example.de – leer = keine" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url"></label>
+      <p class="muted settings-note" id="domain-note"></p>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="primary wide">Speichern &amp; Caddy neu laden</button>
+    </form>
+
+    <h3 class="section">DynDNS bei Cloudflare</h3>
+    <form id="form-dyndns" class="card form-card">
+      <label>DNS-Name (AAAA-Eintrag)<input name="name" placeholder="z. B. zeiten.example.de – leer = aus" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>API-Token (Zone → DNS → Bearbeiten)<input name="token" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <label class="checkline"><input type="checkbox" name="proxied"> Über Cloudflare-Proxy (orange Wolke) – nur beim Neuanlegen</label>
+      <label class="checkline" id="dyndns-remove-line" hidden><input type="checkbox" name="remove_token"> Gespeicherten Token löschen</label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="row"><button type="button" class="ghost" id="dyndns-check">Prüfen</button><button class="primary">Speichern</button></div>
+      <pre class="settings-out" id="dyndns-out" hidden></pre>
+    </form>
+
+    <h3 class="section">Backup</h3>
+    <div class="card form-card">
+      <p class="muted settings-note" id="backup-local"></p>
+      <p class="muted settings-note" id="backup-smb-status" hidden></p>
+      <button type="button" class="primary wide" id="backup-now">Jetzt sichern</button>
+    </div>
+
+    <h3 class="section">Backup auf Netzlaufwerk (Samba / Windows-Freigabe)</h3>
+    <form id="form-smb" class="card form-card">
+      <p class="muted settings-note" id="smb-missing" hidden>Auf dem Server fehlt noch <code>smbclient</code> – einmalig als root: <code>apt install smbclient</code></p>
+      <label>Freigabe<input name="share" placeholder="//nas/backup – leer = aus" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Unterordner (wird angelegt)<input name="dir" placeholder="z. B. zeitapp" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Benutzer<input name="user" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Passwort<input name="password" type="password" autocomplete="new-password"></label>
+      <label>Domäne / Arbeitsgruppe (meist leer)<input name="workgroup" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>Dort aufbewahren (Tage, 0 = nie löschen)<input name="days" type="number" min="0" max="3650" inputmode="numeric"></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="primary wide">Speichern &amp; Verbindung testen</button>
+    </form>
+    <p class="hint">Die nächtliche Sicherung (03:17) kopiert die Datei zusätzlich auf die Freigabe.</p>
+
+    <h3 class="section">Wöchentliches System-Image (Raspberry Pi)</h3>
+    <form id="form-image" class="card form-card">
+      <p class="muted settings-note" id="image-missing" hidden>Auf diesem Server nicht eingerichtet. Nur auf einem Raspberry Pi möglich – einmalig als root: <code>sudo sh /srv/zeitapp/current/deploy/pi-image-setup.sh</code></p>
+      <label class="checkline"><input type="checkbox" name="enabled"> Jeden Montag um 02:00 ein Abbild der ganzen SD-Karte auf das Netzlaufwerk schreiben</label>
+      <label>Aufbewahren (Anzahl Images)<input name="keep" type="number" min="1" max="52" inputmode="numeric"></label>
+      <p class="muted settings-note" id="image-status" hidden></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="row"><button type="button" class="ghost" id="image-now">Jetzt erstellen</button><button class="primary">Speichern</button></div>
+    </form>
+    <p class="hint">Ziel ist das Netzlaufwerk von oben, Ordner <code>system-images</code>. Während das System kopiert wird, ist die Zeiterfassung wenige Minuten nicht erreichbar. Zurückspielen mit dem Raspberry Pi Imager („Eigenes Image“).</p>
+  </section>
+
+  <!-- Benutzerverwaltung (nur Admins) -->
+  <section id="view-users" class="view" hidden>
+    <div id="user-list" class="card list"></div>
+    <p class="hint">Benutzer antippen zum Bearbeiten, Passwort zurücksetzen oder Deaktivieren</p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-view="timer" class="active"><span>⏱</span>Timer</button>
+  <button data-view="times"><span>☰</span>Zeiten</button>
+  <button data-view="customers"><span>👥</span>Kunden</button>
+  <button data-view="users" id="tab-users" hidden><span>🔑</span>Benutzer</button>
+</nav>
+
+<div id="toast" class="toast" role="status" hidden><span id="toast-msg"></span><button id="toast-action" hidden></button></div>
+
+<!-- Kunde bearbeiten -->
+<dialog id="dlg-customer">
+  <form method="dialog">
+    <h2 id="dlg-customer-title" tabindex="-1" autofocus>Kunde</h2>
+    <label>Name<input name="name" required maxlength="100" autocomplete="off"></label>
+    <label>Kundennummer<input name="number" maxlength="30" autocomplete="off" placeholder="optional, z. B. 1023"></label>
+    <label>Farbe</label>
+    <div class="swatches" id="swatches"></div>
+    <label>Notiz<textarea name="note" rows="2" placeholder="z. B. Adresse, Ansprechpartner"></textarea></label>
+    <div class="row"><button type="button" class="danger" id="customer-delete">Kunde löschen</button></div>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="row">
+      <button value="save" class="primary">Sichern</button>
+      <button value="cancel" formnovalidate class="ghost cancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Eintrag bearbeiten / nachtragen -->
+<dialog id="dlg-entry">
+  <form method="dialog">
+    <h2 id="dlg-entry-title" tabindex="-1" autofocus>Eintrag</h2>
+    <label id="entry-user-line" hidden>Benutzer<select name="user_id"></select></label>
+    <label>Kunde<select name="customer_id" required></select></label>
+    <label>Tag<input type="date" name="day" required></label>
+    <div class="row">
+      <label>Beginn<input type="time" name="start" required></label>
+      <label><span id="entry-end-label">Ende</span><input type="time" name="end" required></label>
+    </div>
+    <div class="row small" id="entry-adjust">
+      <button type="button" class="ghost" data-adj="-15" title="Ende 15 Minuten früher">−15 min</button>
+      <button type="button" class="ghost" data-adj="15" title="Ende 15 Minuten später">+15 min</button>
+      <button type="button" class="ghost" data-adj="now" title="Ende auf jetzt setzen">bis jetzt</button>
+    </div>
+    <div class="muted" id="entry-duration"></div>
+    <div class="muted warn" id="entry-overlap" hidden></div>
+    <label>Notiz<textarea name="note" rows="2" placeholder="Was wurde gemacht?"></textarea></label>
+    <label class="checkline" id="entry-booked-line"><input type="checkbox" name="booked"> gebucht (abgerechnet)</label>
+    <div class="row"><button type="button" class="danger" id="entry-delete">Eintrag löschen</button></div>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="row">
+      <button value="save" class="primary">Sichern</button>
+      <button value="cancel" formnovalidate class="ghost cancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Einmalig nach einem Update: was ist neu (Inhalt in app.js, NEWS) -->
+<dialog id="dlg-news">
+  <form method="dialog" data-plain>
+    <h2 id="dlg-news-title" tabindex="-1">Neu in der Zeiterfassung</h2>
+    <div id="news-body" class="news"></div>
+    <div class="stack"><button value="ok" class="primary">Verstanden</button></div>
+  </form>
+</dialog>
+
+<!-- Start, während schon ein Timer läuft: zusätzlich oder wechseln -->
+<dialog id="dlg-start">
+  <form method="dialog" data-plain>
+    <h2 id="dlg-start-title" tabindex="-1">Timer starten</h2>
+    <p class="muted" id="dlg-start-text"></p>
+    <div class="stack">
+      <button value="parallel" class="primary" autofocus id="dlg-start-parallel">Zusätzlich starten</button>
+      <button value="switch" class="ghost" id="dlg-start-switch">Wechseln</button>
+      <button value="cancel" class="ghost cancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Anmelden -->
+<dialog id="dlg-login">
+  <form method="dialog">
+    <h2>Anmelden</h2>
+    <label>Benutzername<input name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>Passwort<input name="password" type="password" autocomplete="current-password"></label>
+    <details class="token-login">
+      <summary>Stattdessen mit API-Token anmelden</summary>
+      <label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </details>
+    <p class="muted" id="login-status"></p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="row">
+      <button value="save" class="primary">Anmelden</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Benutzer anlegen / bearbeiten (Admin) -->
+<dialog id="dlg-user">
+  <form method="dialog">
+    <h2 id="dlg-user-title" tabindex="-1" autofocus>Benutzer</h2>
+    <label>Benutzername (für die Anmeldung)<input name="username" required maxlength="50" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>Anzeigename<input name="display_name" maxlength="100" autocomplete="off" placeholder="z. B. Anna Muster"></label>
+    <label><span id="user-password-label">Passwort (mind. 8 Zeichen)</span><input name="password" type="text" minlength="8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label class="checkline"><input type="checkbox" name="is_admin"> Admin (darf Benutzer verwalten und alle Zeiten sehen)</label>
+    <label class="checkline" id="user-active-line"><input type="checkbox" name="active"> aktiv (darf sich anmelden)</label>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="row">
+      <button value="save" class="primary">Sichern</button>
+      <button value="cancel" formnovalidate class="ghost cancel">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js?v=__V__"></script>
+</body>
+</html>
