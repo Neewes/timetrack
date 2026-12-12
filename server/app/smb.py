@@ -1,5 +1,5 @@
 """Sicherungen auf eine Samba-/Windows-Freigabe kopieren – mit smbclient, ohne etwas einzuhängen
-(im unprivilegierten Container darf claude kein CIFS mounten).
+(im unprivilegierten Container darf der App-Benutzer kein CIFS mounten).
 
 Einstellungen (config.env, gesetzt über die Server-Einstellungen der Web-App):
   ZEITAPP_BACKUP_SMB_SHARE   //nas/backup        (leer = aus)
@@ -40,7 +40,7 @@ def status_file(home):
 
 
 def write_credentials(home, user, password, workgroup=""):
-    """Anmeldedaten für smbclient -A ablegen (nur claude darf lesen). password=None = altes behalten."""
+    """Anmeldedaten für smbclient -A ablegen (nur der App-Benutzer darf lesen). password=None = altes behalten."""
     path = credentials_file(home)
     old = read_credentials(home)
     if password is None:

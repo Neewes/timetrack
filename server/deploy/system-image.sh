@@ -5,7 +5,7 @@
 #
 # Eingerichtet wird es einmalig mit deploy/pi-image-setup.sh; das kopiert dieses Skript nach
 # /usr/local/sbin/zeitapp-system-image (gehört root). Root führt nie etwas aus /srv/zeitapp/current aus, weil
-# claude dort schreiben darf.
+# der App-Benutzer dort schreiben darf.
 #
 # Vorgehen (statt „dd“ von der laufenden Karte, das halb geschriebene Dateien und den leeren Platz mitkopiert):
 #   1. Freigabe einhängen, Image-Datei nur so groß wie nötig anlegen, Partitionstabelle der Karte übernehmen
@@ -22,7 +22,8 @@ umask 077
 export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 HOME_DIR=/srv/zeitapp
-APP_USER=claude
+APP_USER=${ZEITAPP_USER:-claude}         # aus zeitapp-image.service (pi-image-setup.sh)
+case "$APP_USER" in ""|root|-*|*[!a-z0-9_-]*) echo "Ungültiger ZEITAPP_USER: $APP_USER" >&2; exit 2 ;; esac
 STATE_DIR=/var/lib/zeitapp-image          # gehört root, für alle lesbar: Status für die App
 STATUS="$STATE_DIR/status.json"
 REQUEST="$HOME_DIR/backups/.image-request"  # legt die App bei „Jetzt erstellen“ an
@@ -70,13 +71,13 @@ trap 'FAIL="${FAIL:-Abgebrochen in Zeile $LINENO: $BASH_COMMAND}"' ERR
 
 app_ctl() { systemctl --user -M "$APP_USER@" "$@" zeitapp.service; }
 
-# Nur eine Datei lesen, die wirklich claude gehört – kein Symlink (sonst könnte claude root z. B. /etc/shadow
+# Nur eine Datei lesen, die wirklich dem App-Benutzer gehört – kein Symlink (sonst könnte er root z. B. /etc/shadow
 # lesen und auf „seine“ Freigabe schicken lassen).
 safe_file() {
   [ -f "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %U "$1")" = "$APP_USER" ]
 }
 
-# config.env wird NICHT mit „.“ eingelesen (root würde sonst ausführen, was claude hineinschreibt).
+# config.env wird NICHT mit „.“ eingelesen (root würde sonst ausführen, was der App-Benutzer hineinschreibt).
 conf() {
   local v
   v=$(sed -n "s/^$1=//p" "$HOME_DIR/config.env" | tail -n 1)

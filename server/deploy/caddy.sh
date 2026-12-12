@@ -1,5 +1,5 @@
 #!/bin/sh
-# Erzeugt /srv/zeitapp/caddy/zeitapp.caddy aus config.env und lädt Caddy neu (als claude, ohne root).
+# Erzeugt /srv/zeitapp/caddy/zeitapp.caddy aus config.env und lädt Caddy neu (als App-Benutzer, ohne root).
 # /etc/caddy/Caddyfile importiert diese Datei (siehe root-setup.sh); neu geladen wird über die
 # Caddy-Admin-API auf localhost:2019.
 #

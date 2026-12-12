@@ -5,10 +5,14 @@
 # nur aus dem Heimnetz. Anmeldung als Benutzer „zeitapp“; das Passwort setzt man danach selbst:
 #   ssh -t root@<server-ip> smbpasswd -a zeitapp
 set -eu
+# Benutzer, unter dem die App läuft: ZEITAPP_USER, sonst Besitzer von /srv/zeitapp, sonst „claude“.
+APP_USER=${ZEITAPP_USER:-$(stat -c %U /srv/zeitapp 2>/dev/null || echo claude)}
+case "$APP_USER" in ""|root|-*|*[!a-z0-9_-]*) echo "Ungültiger Benutzer für die App: „$APP_USER“ (ZEITAPP_USER setzen)" >&2; exit 2 ;; esac
+id "$APP_USER" >/dev/null 2>&1 || { echo "Benutzer $APP_USER fehlt – zuerst root-setup.sh" >&2; exit 1; }
 apt-get update
 apt-get install -y --no-install-recommends samba
 
-# Eigener Login nur für Samba (keine Shell, kein Home). Dateizugriff läuft als claude (force user).
+# Eigener Login nur für Samba (keine Shell, kein Home). Dateizugriff läuft als App-Benutzer (force user).
 id zeitapp >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin zeitapp
 
 [ -f /etc/samba/smb.conf.orig ] || cp /etc/samba/smb.conf /etc/samba/smb.conf.orig
@@ -35,13 +39,14 @@ cat > /etc/samba/smb.conf <<'SMB'
 	comment = Zeitapp – Website und Daten (nur lesen)
 	path = /srv/zeitapp
 	valid users = zeitapp
-	force user = claude
+	force user = @APP_USER@
 	read only = yes
 	browseable = yes
 	# Geheimnisse und die laufende Datenbank nicht anbieten – die Daten liegen lesbar in export/
 	veto files = /config.env/cloudflare.token/data/
 	hide dot files = yes
 SMB
+sed -i "s/@APP_USER@/$APP_USER/" /etc/samba/smb.conf
 
 testparm -s >/dev/null
 systemctl enable smbd >/dev/null 2>&1

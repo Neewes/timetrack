@@ -14,16 +14,19 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 SRC="$HERE/system-image.sh"
 [ -f "$SRC" ] || SRC=/srv/zeitapp/current/deploy/system-image.sh
 [ "$(id -u)" -eq 0 ] || { echo "Bitte als root ausführen" >&2; exit 1; }
+# Benutzer, unter dem die App läuft: ZEITAPP_USER, sonst Besitzer von /srv/zeitapp, sonst „claude“.
+APP_USER=${ZEITAPP_USER:-$(stat -c %U /srv/zeitapp 2>/dev/null || echo claude)}
+case "$APP_USER" in ""|root|-*|*[!a-z0-9_-]*) echo "Ungültiger Benutzer für die App: „$APP_USER“ (ZEITAPP_USER setzen)" >&2; exit 2 ;; esac
 
 apt-get update
 # cifs-utils: Netzlaufwerk einhängen · rsync: Dateien ins Image · fdisk: sfdisk · e2fsprogs: mkfs.ext4
 apt-get install -y --no-install-recommends cifs-utils rsync fdisk e2fsprogs util-linux gzip python3
 
-# Eigene Kopie, die nur root ändern kann – nie aus /srv/zeitapp/current ausführen (dort schreibt claude).
+# Eigene Kopie, die nur root ändern kann – nie aus /srv/zeitapp/current ausführen (dort schreibt der App-Benutzer).
 install -o root -g root -m 0755 "$SRC" /usr/local/sbin/zeitapp-system-image
 install -d -o root -g root -m 0755 /var/lib/zeitapp-image
 
-cat > /etc/systemd/system/zeitapp-image.service <<'UNIT'
+cat > /etc/systemd/system/zeitapp-image.service <<UNIT
 [Unit]
 Description=Zeitapp – Abbild der SD-Karte auf das Netzlaufwerk
 After=network-online.target
@@ -31,6 +34,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+Environment=ZEITAPP_USER=$APP_USER
 ExecStart=/usr/local/sbin/zeitapp-system-image
 Nice=10
 IOSchedulingClass=idle

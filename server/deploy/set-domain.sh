@@ -1,5 +1,5 @@
 #!/bin/sh
-# Domain eintragen (oder mit "" entfernen) und Caddy neu laden – als claude auf dem Container:
+# Domain eintragen (oder mit "" entfernen) und Caddy neu laden – als App-Benutzer auf dem Server:
 #   /srv/zeitapp/current/deploy/set-domain.sh zeiten.example.de
 # Vorher: DNS-Eintrag (A bzw. AAAA) zeigt auf den Anschluss, Router gibt TCP 80 und 443 an
 # <server-ip> frei. Caddy holt dann das Zertifikat von Let's Encrypt und verlängert es selbst.

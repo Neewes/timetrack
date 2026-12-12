@@ -1,5 +1,5 @@
 #!/bin/sh
-# Wird per Cron (Benutzer claude) alle 10 Minuten aufgerufen: legt lesbare Kopien der Daten nach
+# Wird per Cron (App-Benutzer, Standard claude) alle 10 Minuten aufgerufen: legt lesbare Kopien der Daten nach
 # /srv/zeitapp/export/ (für die Samba-Freigabe, siehe samba-setup.sh):
 #   zeiten.csv, kunden.csv, benutzer.csv  – Semikolon-getrennt, UTF-8 mit BOM (öffnet direkt in Excel)
 #   zeitapp.db                            – konsistente Kopie der Datenbank (z. B. für „DB Browser for SQLite“)

@@ -1,3 +1,4 @@
 # Kopieren nach deploy/deploy.local (steht nicht im Git) und anpassen.
 ZEITAPP_LIVE=192.0.2.10                          # IP oder Name des Live-Servers
-ZEITAPP_KEY=$HOME/.ssh/id_ed25519_zeitapp        # SSH-Schlüssel für claude@<server>
+ZEITAPP_USER=claude                              # Benutzer, unter dem die App auf dem Server läuft
+ZEITAPP_KEY=$HOME/.ssh/id_ed25519_zeitapp        # SSH-Schlüssel für <ZEITAPP_USER>@<server>

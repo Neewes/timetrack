@@ -1,5 +1,5 @@
 #!/bin/sh
-# Wird per Cron (Benutzer claude) aufgerufen: sichert die SQLite-Datei nach $ZEITAPP_BACKUPS.
+# Wird per Cron (App-Benutzer, Standard claude) aufgerufen: sichert die SQLite-Datei nach $ZEITAPP_BACKUPS.
 set -eu
 set -a; . /srv/zeitapp/config.env; set +a
 export TZ="${ZEITAPP_TZ:-Europe/Berlin}"

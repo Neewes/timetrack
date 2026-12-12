@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DynDNS für den AAAA-Eintrag bei Cloudflare (läuft als claude per Cron alle 5 Minuten).
+"""DynDNS für den AAAA-Eintrag bei Cloudflare (läuft als App-Benutzer per Cron alle 5 Minuten).
 
 Ermittelt die aktuelle öffentliche IPv6 des Containers (globale Adresse der Schnittstelle,
 keine ULA fd00::/8, keine temporäre Privacy-Adresse) und setzt den AAAA-Eintrag von

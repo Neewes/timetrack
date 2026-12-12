@@ -30,8 +30,8 @@ IPv6-Adressen bekommen 403, auch wenn der Port versehentlich freigegeben würde.
 |---|---|
 | **Python 3.13, nur Standardbibliothek** (`http.server`, `sqlite3`, `zoneinfo`) | Ist auf Debian 13 schon installiert. Es gibt kein pip, kein venv und keinen Build-Schritt, also auch keine Fremdpakete, die man aktuell halten muss. Der Dienst braucht etwa 20 MB RAM und passt gut auf den kleinen Container. |
 | **SQLite** (WAL-Modus) | Eine einzige Datei ohne eigenen Datenbankdienst, die sich leicht sichern lässt. Für ein paar Geräte im LAN mehr als ausreichend. |
-| **Caddy als Reverse-Proxy** (Debian-Paket) | Holt und verlängert Let's-Encrypt-Zertifikate selbst, sobald eine Domain eingetragen ist. Bis dahin gibt es HTTPS mit Caddys eigener CA. Die Konfiguration ist kurz und wird aus `config.env` erzeugt (`deploy/caddy.sh`). `claude` lädt sie über die Admin-API auf `localhost:2019` neu, dafür braucht es kein root. |
-| **systemd-User-Dienst + Linger** | Die App läuft vollständig als `claude`. Root war nur einmal nötig, für `apt install`, `loginctl enable-linger` und `/etc/caddy/Caddyfile`, das nur `/srv/zeitapp/caddy/*.caddy` importiert. Deploy, Neustart und Domain-Wechsel gehen ohne root. |
+| **Caddy als Reverse-Proxy** (Debian-Paket) | Holt und verlängert Let's-Encrypt-Zertifikate selbst, sobald eine Domain eingetragen ist. Bis dahin gibt es HTTPS mit Caddys eigener CA. Die Konfiguration ist kurz und wird aus `config.env` erzeugt (`deploy/caddy.sh`). Der App-Benutzer lädt sie über die Admin-API auf `localhost:2019` neu, dafür braucht es kein root. |
+| **systemd-User-Dienst + Linger** | Die App läuft vollständig unter einem eigenen Benutzer (`ZEITAPP_USER`, Standard `claude`). Root war nur einmal nötig, für `apt install`, `loginctl enable-linger` und `/etc/caddy/Caddyfile`, das nur `/srv/zeitapp/caddy/*.caddy` importiert. Deploy, Neustart und Domain-Wechsel gehen ohne root. |
 | **Vanilla-JS-PWA** | Kein Framework und kein Build. Wenige Dateien, die der Python-Server selbst ausliefert. Ein kleiner Service Worker (`sw.js`) lädt immer zuerst frisch und hält nur für den Fall ohne Netz eine Kopie der Oberfläche bereit; die API wird nie zwischengespeichert. |
 
 ## Ordner
@@ -54,7 +54,7 @@ IPv6-Adressen bekommen 403, auch wenn der Port versehentlich freigegeben würde.
 | `/srv/zeitapp/config.env` | Einstellungen, Startpasswort des ersten Admins (Rechte 600) |
 | `/srv/zeitapp/data/zeitapp.db` | Datenbank |
 | `/srv/zeitapp/backups/` | tägliche Sicherungen `zeitapp-JJJJ-MM-TT_HHMMSS.db.gz`, 30 Tage |
-| `~claude/.config/systemd/user/zeitapp.service` | Dienst |
+| `~<App-Benutzer>/.config/systemd/user/zeitapp.service` | Dienst |
 | `/srv/zeitapp/caddy/zeitapp.caddy` | erzeugte Proxy-Konfiguration (von `/etc/caddy/Caddyfile` importiert) |
 
 ## Datenmodell

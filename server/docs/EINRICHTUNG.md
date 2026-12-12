@@ -5,6 +5,10 @@ Adresse im Browser und in den Kurzbefehlen: **`http://<server-ip>:8080`**
 
 Überblick und API-Beschreibung stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
+**App-Benutzer:** Die App läuft unter einem eigenen Linux-Benutzer. Standard ist `claude`; ein anderer Name wird
+mit `ZEITAPP_USER` gesetzt – beim Root-Setup (`ssh root@<server-ip> 'ZEITAPP_USER=zeit sh -s' < …`) und in
+`server/deploy/deploy.local`. Die Beispiele unten verwenden `claude`.
+
 ---
 
 ## 1. Server einrichten (einmalig)
@@ -18,7 +22,7 @@ Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen“*) die Adresse <server-
 Kurzbefehle und die PWA verwenden genau diese Adresse.
 
 **1.2 Einmalig als root.** Das Skript installiert `sqlite3` und `curl` (für die Wartung) sowie **Caddy**
-(HTTPS-Reverse-Proxy). Es legt `/srv/zeitapp` für `claude` an, schreibt `/etc/caddy/Caddyfile` (importiert nur
+(HTTPS-Reverse-Proxy). Es legt den App-Benutzer an, falls er fehlt (mit den SSH-Schlüsseln von root), legt `/srv/zeitapp` für ihn an, schreibt `/etc/caddy/Caddyfile` (importiert nur
 `/srv/zeitapp/caddy/*.caddy`) und aktiviert *Linger*. Mit Linger starten die Dienste von `claude` beim Booten,
 ohne dass sich jemand anmelden muss. Das Skript lässt sich gefahrlos wiederholen.
 
@@ -32,7 +36,7 @@ Danach wird root nicht mehr gebraucht. Wer möchte, kann den root-Schlüssel wie
 ## 2. Deploy
 
 Einmalig das Ziel eintragen: `server/deploy/deploy.local.example` nach `server/deploy/deploy.local` kopieren
-und `ZEITAPP_LIVE` (IP des Servers) sowie `ZEITAPP_KEY` (SSH-Schlüssel) anpassen. Die Datei steht nicht im Git.
+und `ZEITAPP_LIVE` (IP des Servers), `ZEITAPP_USER` (App-Benutzer) sowie `ZEITAPP_KEY` (SSH-Schlüssel) anpassen. Die Datei steht nicht im Git.
 
 Dann aus dem Projektordner:
 

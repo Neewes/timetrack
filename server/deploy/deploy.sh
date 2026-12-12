@@ -2,15 +2,15 @@
 # Vom Entwicklungsrechner aus: testen, nach /srv/zeitapp/releases/<zeit> kopieren,
 # Symlink „current“ umstellen, install.sh ausführen, Health-Check.
 #   server/deploy/deploy.sh                                        Live (nur vom Branch main)
-#   ZEITAPP_SSH=claude@<test-ip> server/deploy/deploy.sh           Test-Server
+#   ZEITAPP_SSH=<benutzer>@<test-ip> server/deploy/deploy.sh       Test-Server
 # Ziel und Schlüssel stehen in deploy/deploy.local (nicht im Git, Vorlage: deploy.local.example)
-# oder in den Umgebungsvariablen ZEITAPP_LIVE, ZEITAPP_SSH, ZEITAPP_KEY.
+# oder in den Umgebungsvariablen ZEITAPP_LIVE, ZEITAPP_USER (Standard claude), ZEITAPP_SSH, ZEITAPP_KEY.
 set -eu
 [ ! -f "$(dirname "$0")/deploy.local" ] || . "$(dirname "$0")/deploy.local"
 LIVE=${ZEITAPP_LIVE:-}
 [ -n "$LIVE" ] || [ -n "${ZEITAPP_SSH:-}" ] || {
   echo "ABBRUCH: kein Ziel – ZEITAPP_LIVE=<server-ip> in deploy/deploy.local eintragen (siehe deploy.local.example)" >&2; exit 2; }
-HOST=${ZEITAPP_SSH:-claude@$LIVE}
+HOST=${ZEITAPP_SSH:-${ZEITAPP_USER:-claude}@$LIVE}
 KEY=${ZEITAPP_KEY:-$HOME/.ssh/id_ed25519_zeitapp}
 SSH="ssh -i $KEY -o BatchMode=yes $HOST"
 cd "$(dirname "$0")/.."
@@ -20,7 +20,7 @@ if [ -n "$LIVE" ] && [ "${HOST#*@}" = "$LIVE" ]; then
   BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "?")
   if [ "$BRANCH" != main ]; then
     echo "ABBRUCH: Live-Deploy ($LIVE) nur vom Branch main – aktuell: $BRANCH" >&2
-    echo "Für einen Test-Server: ZEITAPP_SSH=claude@<test-ip> $0" >&2
+    echo "Für einen Test-Server: ZEITAPP_SSH=${ZEITAPP_USER:-claude}@<test-ip> $0" >&2
     exit 1
   fi
   if [ -n "$(git status --porcelain -- app web deploy)" ]; then

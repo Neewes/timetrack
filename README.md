@@ -83,12 +83,12 @@ Python 3 standard library + SQLite, behind Caddy. No cloud, no framework, no bui
 **Server**
 - Debian 13 (or a similar systemd-based Linux) – a VM, an LXC container (e.g. Proxmox) or a Raspberry Pi
 - Python 3 (developed and tested with 3.13, the version Debian 13 ships)
-- A Unix user named **`claude`** that runs the service (the deploy scripts currently assume this name)
+- A dedicated Unix user that runs the service – set with `ZEITAPP_USER`, default **`claude`**; the root setup creates it if missing
 - A fixed IP address in your LAN
 
 **Development machine**
 - Python 3 (tests run before every deploy)
-- SSH access with a key to `claude@<server>` and, once, to `root@<server>`
+- SSH access with a key to `<user>@<server>` and, once, to `root@<server>`
 
 **Optional**
 - A domain pointing to your internet connection, with TCP 80 and 443 forwarded to the server
@@ -113,22 +113,21 @@ All commands are run from the repository root on your development machine.
 
 ### 1. Prepare the server (once, as root)
 
-Create the service user and authorize your SSH key for it:
+The app runs as its own unprivileged user. The default name is `claude`; pick another one with `ZEITAPP_USER`.
+The examples below use the default.
 
-```bash
-ssh root@<server-ip> 'useradd -m -s /bin/bash claude && mkdir -p ~claude/.ssh'
-# then copy your public key into /home/claude/.ssh/authorized_keys (owned by claude, mode 600)
-```
-
-Then run the root setup. It installs `sqlite3`, `curl`, `smbclient` and **Caddy**, creates `/srv/zeitapp`
-for `claude`, writes `/etc/caddy/Caddyfile` (which only imports `/srv/zeitapp/caddy/*.caddy`) and enables linger.
+Run the root setup. It creates the user if it does not exist, installs `sqlite3`, `curl`, `smbclient` and
+**Caddy**, creates `/srv/zeitapp` for that user, writes `/etc/caddy/Caddyfile` (which only imports `/srv/zeitapp/caddy/*.caddy`) and enables linger.
 It is safe to run again.
 
 ```bash
-ssh root@<server-ip> 'sh -s' < server/deploy/root-setup.sh
+ssh root@<server-ip> 'sh -s' < server/deploy/root-setup.sh                      # user "claude"
+ssh root@<server-ip> 'ZEITAPP_USER=timetrack sh -s' < server/deploy/root-setup.sh  # or any other name
 ```
 
-After this, root is no longer needed.
+When the script creates the user, it copies root's `authorized_keys` to it, so the key you used for root also works
+for the app user. After this, root is no longer needed.
+The optional `samba-setup.sh` and `pi-image-setup.sh` detect the user from the owner of `/srv/zeitapp`.
 
 ### 2. Configure the deploy target
 
@@ -140,7 +139,8 @@ Edit `server/deploy/deploy.local` (it is git-ignored):
 
 ```sh
 ZEITAPP_LIVE=<server-ip>                     # IP or host name of the server
-ZEITAPP_KEY=$HOME/.ssh/id_ed25519_zeitapp    # SSH key for claude@<server>
+ZEITAPP_USER=claude                          # user the app runs as on the server
+ZEITAPP_KEY=$HOME/.ssh/id_ed25519_zeitapp    # SSH key for <user>@<server>
 ```
 
 ### 3. Deploy
@@ -403,7 +403,7 @@ On the server:
 | `/srv/zeitapp/config.env` | settings (mode 600) |
 | `/srv/zeitapp/data/zeitapp.db` | database |
 | `/srv/zeitapp/backups/` | daily backups |
-| `~claude/.config/systemd/user/zeitapp.service` | service unit |
+| `~<user>/.config/systemd/user/zeitapp.service` | service unit |
 
 ## Development and tests
 
@@ -416,7 +416,7 @@ ZEITAPP_ADMIN_PASSWORD=local-admin-123 ZEITAPP_DB=/tmp/zeitapp.db python3 -m app
 The tests start a real HTTP server on a temporary database and exercise the API end to end.
 There are no dependencies to install.
 
-Useful commands on the server (as `claude`):
+Useful commands on the server (as the app user):
 
 | Task | Command |
 |---|---|

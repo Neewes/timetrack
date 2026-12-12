@@ -1,5 +1,5 @@
 #!/bin/sh
-# Läuft auf dem Container als claude (von deploy.sh aufgerufen, kein root nötig).
+# Läuft auf dem Container als App-Benutzer (von deploy.sh aufgerufen, kein root nötig).
 # Legt Konfiguration/Ordner an, richtet systemd-User-Dienst, Caddy-Proxy und Backup-Cronjob ein.
 set -eu
 BASE=/srv/zeitapp
